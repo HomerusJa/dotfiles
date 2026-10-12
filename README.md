@@ -169,6 +169,51 @@ interfere with each other. Here are the steps I took to make this work:
 - **Install:** `sudo pacman -S rog-control-center`
 - **Reference:** [asus-linux.org — ROG Control Center](https://asus-linux.org/guides/arch-guide/#rog-control-center)
 
+### Keyboard lighting off after resume (manual workaround)
+
+- **Problem:** After waking from suspend (s2idle), the keyboard RGB stays dark. It only
+  comes back after opening ROG Control Center → Keyboard Aura, picking a different mode
+  and switching back to the original one.
+- **Cause:** asusd (seen with v6.5.0 on the G713QR, keyboard `0b05:1866`) restores the
+  Aura mode on boot (`reloading keyboard mode` in `journalctl -u asusd`), but not after
+  resume — the log only shows `on_prepare_for_sleep(false)`. The keyboard is not
+  re-enumerated on resume, it just loses its effect state. Switching modes forces asusd
+  to send the effect to the keyboard again.
+- **Workaround:** A oneshot systemd service that does the mode switch automatically
+  after boot and every resume. `--next-mode` followed by `--prev-mode` is relative, so
+  whatever mode is configured (stored in `/etc/asusd/aura_1866.ron`) is kept. The
+  keyboard briefly flashes the next mode on wake-up.
+- **Setup (manual, not in `install.sh`):** Create
+  `/etc/systemd/system/rog-aura-reapply.service`:
+  ```ini
+  [Unit]
+  Description=Re-apply ROG Aura keyboard mode after boot and resume
+  After=asusd.service suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+  Wants=asusd.service
+
+  [Service]
+  Type=oneshot
+  # asusd needs a moment after resume
+  ExecStartPre=/usr/bin/sleep 2
+  ExecStart=/usr/bin/asusctl aura effect --next-mode
+  ExecStart=/usr/bin/asusctl aura effect --prev-mode
+
+  [Install]
+  WantedBy=multi-user.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+  ```
+  Then enable it:
+  ```bash
+  sudo systemctl daemon-reload
+  sudo systemctl enable rog-aura-reapply.service
+  ```
+  `WantedBy=suspend.target` + `After=suspend.target` is the usual systemd pattern for
+  "run after resume".
+- **Debugging:** `journalctl -u rog-aura-reapply -b`. If it runs but the lighting stays
+  dark, try a longer `sleep`.
+- **Remove:** `sudo systemctl disable rog-aura-reapply && sudo rm /etc/systemd/system/rog-aura-reapply.service`
+- **Check after asusctl updates** whether this is still needed (disable it, suspend,
+  see if the lighting comes back on its own).
+
 ### power-profiles-daemon
  
 - **Why:** asusctl is designed to work with power-profiles-daemon for power profile
@@ -492,6 +537,9 @@ Instead, following my selection:
    the different web apps.
 
 6. **Timeshift:** Open GUI → set snapshot location and schedule.
+
+7. **Keyboard lighting after resume:** Set up the `rog-aura-reapply.service` workaround,
+   see [Keyboard lighting off after resume](#keyboard-lighting-off-after-resume-manual-workaround).
 
 ## Tips and Tricks
 
