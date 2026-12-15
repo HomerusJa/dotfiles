@@ -102,6 +102,7 @@ PACMAN_PKGS=(
                #       confirm that nvidia-open will be installed instead of nvidia-open-dkms.
   nvidia-utils
   vulkan-icd-loader
+  nvidia-prime
  
   # Shell stack
   zsh                       # Interactive shell (scripts stay in Bash)
@@ -217,6 +218,8 @@ AUR_PKGS=(
   discord
 
   bluej
+
+  prismlauncher
 )
 # --needed: skip packages already installed (idempotent)
 # Left out --noconfirm for now.
@@ -238,6 +241,8 @@ VSCODE_EXTS=(
   ms-vscode.cpptools
   platformio.platformio-ide
   espressif.esp-idf-extension
+  James-Yu.latex-workshop
+  anthropic.claude-code
 )
 args=()
 for ext in "${VSCODE_EXTS[@]}"; do

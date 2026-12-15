@@ -41,9 +41,15 @@ typeset -U path PATH
 path=(
   "$HOME/.local/bin"  # Where uv-installed tools and other user binaries go
   "$HOME/.cargo/bin"  # Rust toolchain binaries
+  "$HOME/texlive/2026/bin/x86_64-linux"  # TeX Live (native install)
   $path
 )
 export PATH
+
+# TeX Live man and info pages
+# The trailing ":" keeps the system's default search paths
+export MANPATH="$HOME/texlive/2026/texmf-dist/doc/man:"
+export INFOPATH="$HOME/texlive/2026/texmf-dist/doc/info:"
 
 # ── Modern CLI tool integrations ──────────────────────────────────────────────
 

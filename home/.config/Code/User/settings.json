@@ -66,5 +66,8 @@
         "gui",
         "--idf-features ide"
     ],
-    "idf.gitPath": "/usr/bin/git"
+    "idf.gitPath": "/usr/bin/git",
+    "[html]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    }
 }
